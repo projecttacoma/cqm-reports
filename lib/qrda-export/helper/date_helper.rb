@@ -82,6 +82,23 @@ module Qrda
           "</effectiveTime>"
         end
 
+        def diagnosis_effective_time
+          period = self['effectiveTime'] || self['prevalencePeriod']
+          return "<effectiveTime><low nullFlavor='NI'/></effectiveTime>" unless period
+
+          "<effectiveTime>"\
+          "<low #{value_or_null_flavor(period['low'])}/>"\
+          "<high #{value_or_null_flavor(period['high'])}/>"\
+          "</effectiveTime>"
+        end
+
+        def diagnosis_status
+          status = self['status']
+          return status if %w[active completed].include?(status)
+
+          self['prevalencePeriod']&.dig('high') ? 'completed' : 'active'
+        end
+
         def relevant_period
           "<effectiveTime>"\
           "<low #{value_or_null_flavor(self['relevantPeriod']['low'])}/>"\
