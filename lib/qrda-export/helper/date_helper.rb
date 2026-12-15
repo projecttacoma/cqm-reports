@@ -83,7 +83,7 @@ module Qrda
         end
 
         def diagnosis_effective_time
-          period = self['effectiveTime'] || self['prevalencePeriod']
+          period = self['prevalencePeriod']
           return "<effectiveTime><low nullFlavor='NI'/></effectiveTime>" unless period
 
           "<effectiveTime>"\
@@ -93,9 +93,6 @@ module Qrda
         end
 
         def diagnosis_status
-          status = self['status']
-          return status if %w[active completed].include?(status)
-
           self['prevalencePeriod']&.dig('high') ? 'completed' : 'active'
         end
 
